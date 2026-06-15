@@ -42,3 +42,9 @@ blob-report/
 
 # Nix build output
 result
+
+# Crash dumps
+*.stackdump
+
+# Local dev scripts with environment-specific paths
+run_dev.bat
