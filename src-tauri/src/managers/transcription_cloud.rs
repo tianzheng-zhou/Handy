@@ -22,6 +22,24 @@ spoken, with natural punctuation. Do NOT answer questions, do NOT add commentary
 explanations, labels, or surrounding quotation marks. If the audio contains no \
 intelligible speech, output nothing.";
 
+/// Build a language/script clause for the user instruction from a frontend
+/// language code (e.g. "zh-Hans", "zh-Hant", "en"). Chinese codes carry an
+/// explicit Simplified/Traditional script constraint so the model does not
+/// guess; other codes are passed through as a plain language hint.
+fn language_clause(lang: &str) -> String {
+    match lang {
+        "zh-Hans" | "zh" => {
+            "The spoken language is Chinese; write all Chinese using Simplified Chinese characters."
+                .to_string()
+        }
+        "zh-Hant" => {
+            "The spoken language is Chinese; write all Chinese using Traditional Chinese characters."
+                .to_string()
+        }
+        other => format!("The spoken language is '{}'.", other),
+    }
+}
+
 pub struct QwenOmniEngine {
     client: reqwest::Client,
     base_url: String,
@@ -60,11 +78,16 @@ impl QwenOmniEngine {
                 .to_string()
         } else if let Some(lang) = language {
             format!(
-                "Transcribe the audio. The spoken language is '{}'. Output only the transcription.",
-                lang
+                "Transcribe the audio. {} Keep any words spoken in another language \
+                 (for example English words within Chinese speech) in their original \
+                 language and script; do not translate them. Output only the transcription.",
+                language_clause(lang)
             )
         } else {
-            "Transcribe the audio. Output only the transcription.".to_string()
+            "Transcribe the audio in whatever language is spoken. Keep each word in the \
+             language it was spoken in; do not translate between languages. Output only \
+             the transcription."
+                .to_string()
         };
 
         let request_body = json!({
