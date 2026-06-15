@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import {
   Check,
+  Cloud,
   Download,
   Globe,
   HardDrive,
@@ -73,14 +74,19 @@ const ModelCard: React.FC<ModelCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const isFeatured = variant === "featured";
+  const isCloud = model.engine_type === "QwenOmni";
   const isClickable =
     status === "available" || status === "active" || status === "downloadable";
 
   // Get translated model name and description
   const displayName = getTranslatedModelName(model, t);
   const displayDescription = getTranslatedModelDescription(model, t);
+  // Cloud models have no local file size to show.
   const showModelSize =
-    status === "downloadable" || status === "available" || status === "active";
+    !isCloud &&
+    (status === "downloadable" ||
+      status === "available" ||
+      status === "active");
   const formattedModelSize = formatModelSize(Number(model.size_mb));
 
   const baseClasses =
@@ -231,18 +237,26 @@ const ModelCard: React.FC<ModelCardProps> = ({
             <span>{formattedModelSize}</span>
           </span>
         )}
-        {onDelete && (status === "available" || status === "active") && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleDelete}
-            title={t("modelSelector.deleteModel", { modelName: displayName })}
-            className="flex items-center gap-1.5 text-logo-primary/85 hover:text-logo-primary hover:bg-logo-primary/10"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>{t("common.delete")}</span>
-          </Button>
+        {isCloud && (
+          <span className="flex items-center gap-1.5 ms-auto text-xs text-text/50">
+            <Cloud className="w-3.5 h-3.5" />
+            <span>{t("modelSelector.cloud")}</span>
+          </span>
         )}
+        {onDelete &&
+          !isCloud &&
+          (status === "available" || status === "active") && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleDelete}
+              title={t("modelSelector.deleteModel", { modelName: displayName })}
+              className="flex items-center gap-1.5 text-logo-primary/85 hover:text-logo-primary hover:bg-logo-primary/10"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>{t("common.delete")}</span>
+            </Button>
+          )}
       </div>
 
       {/* Download/extract progress */}

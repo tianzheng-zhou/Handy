@@ -305,6 +305,39 @@ impl Default for OrtAcceleratorSetting {
     }
 }
 
+/// DashScope (Aliyun Bailian) region for cloud ASR. Beijing and Singapore use
+/// different base URLs and API keys.
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum CloudAsrRegion {
+    Beijing,
+    Singapore,
+}
+
+impl Default for CloudAsrRegion {
+    fn default() -> Self {
+        CloudAsrRegion::Beijing
+    }
+}
+
+impl CloudAsrRegion {
+    /// OpenAI-compatible base URL for this region.
+    pub fn base_url(&self) -> &'static str {
+        match self {
+            CloudAsrRegion::Beijing => "https://dashscope.aliyuncs.com/compatible-mode/v1",
+            CloudAsrRegion::Singapore => "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+        }
+    }
+
+    /// Key used to store this region's API key in `cloud_asr_api_keys`.
+    pub fn key(&self) -> &'static str {
+        match self {
+            CloudAsrRegion::Beijing => "beijing",
+            CloudAsrRegion::Singapore => "singapore",
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize, Type)]
 #[serde(transparent)]
 pub(crate) struct SecretMap(HashMap<String, String>);
@@ -430,6 +463,10 @@ pub struct AppSettings {
     pub whisper_gpu_device: i32,
     #[serde(default)]
     pub extra_recording_buffer_ms: u64,
+    #[serde(default)]
+    pub cloud_asr_region: CloudAsrRegion,
+    #[serde(default = "default_cloud_asr_api_keys")]
+    pub cloud_asr_api_keys: SecretMap,
 }
 
 fn default_model() -> String {
@@ -650,6 +687,13 @@ fn default_whisper_gpu_device() -> i32 {
     -1 // auto
 }
 
+fn default_cloud_asr_api_keys() -> SecretMap {
+    let mut map = HashMap::new();
+    map.insert(CloudAsrRegion::Beijing.key().to_string(), String::new());
+    map.insert(CloudAsrRegion::Singapore.key().to_string(), String::new());
+    SecretMap(map)
+}
+
 fn default_typing_tool() -> TypingTool {
     TypingTool::Auto
 }
@@ -814,6 +858,8 @@ pub fn get_default_settings() -> AppSettings {
         ort_accelerator: OrtAcceleratorSetting::default(),
         whisper_gpu_device: default_whisper_gpu_device(),
         extra_recording_buffer_ms: 0,
+        cloud_asr_region: CloudAsrRegion::default(),
+        cloud_asr_api_keys: default_cloud_asr_api_keys(),
     }
 }
 
@@ -837,6 +883,15 @@ impl AppSettings {
         self.post_process_providers
             .iter_mut()
             .find(|provider| provider.id == provider_id)
+    }
+
+    /// The non-empty cloud ASR API key configured for the currently selected
+    /// region, or `None` if it hasn't been set.
+    pub fn cloud_asr_api_key(&self) -> Option<String> {
+        self.cloud_asr_api_keys
+            .get(self.cloud_asr_region.key())
+            .filter(|key| !key.is_empty())
+            .cloned()
     }
 }
 

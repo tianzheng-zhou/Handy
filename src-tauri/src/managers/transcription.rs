@@ -1,6 +1,7 @@
 use crate::audio_toolkit::{apply_custom_words, filter_transcription_output};
 use crate::managers::audio::AudioRecordingManager;
 use crate::managers::model::{EngineType, ModelManager};
+use crate::managers::transcription_cloud::QwenOmniEngine;
 use crate::settings::{
     get_settings, ModelUnloadTimeout, OrtAcceleratorSetting, WhisperAcceleratorSetting,
 };
@@ -45,6 +46,7 @@ enum LoadedEngine {
     GigaAM(GigaAMModel),
     Canary(CanaryModel),
     Cohere(CohereModel),
+    QwenOmni(QwenOmniEngine),
 }
 
 /// RAII guard that clears the `is_loading` flag and notifies waiters on drop.
@@ -284,7 +286,12 @@ impl TranscriptionManager {
             return Err(anyhow::anyhow!(error_msg));
         }
 
-        let model_path = self.model_manager.get_model_path(model_id)?;
+        // Cloud models have no local files; only resolve a path for local engines.
+        let model_path = if matches!(model_info.engine_type, EngineType::QwenOmni) {
+            std::path::PathBuf::new()
+        } else {
+            self.model_manager.get_model_path(model_id)?
+        };
 
         // Create appropriate engine based on model type
         let emit_loading_failed = |error_msg: &str| {
@@ -376,6 +383,28 @@ impl TranscriptionManager {
                     anyhow::anyhow!(error_msg)
                 })?;
                 LoadedEngine::Cohere(engine)
+            }
+            EngineType::QwenOmni => {
+                let settings = get_settings(&self.app_handle);
+                let api_key = settings.cloud_asr_api_key().ok_or_else(|| {
+                    let error_msg = format!(
+                        "No DashScope API key configured for the {} region. Add it in the Cloud ASR settings.",
+                        settings.cloud_asr_region.key()
+                    );
+                    emit_loading_failed(&error_msg);
+                    anyhow::anyhow!(error_msg)
+                })?;
+                let engine = QwenOmniEngine::new(
+                    settings.cloud_asr_region.base_url().to_string(),
+                    api_key,
+                    model_id.to_string(),
+                )
+                .map_err(|e| {
+                    let error_msg = format!("Failed to initialize Qwen-Omni engine: {}", e);
+                    emit_loading_failed(&error_msg);
+                    anyhow::anyhow!(error_msg)
+                })?;
+                LoadedEngine::QwenOmni(engine)
             }
         };
 
@@ -628,6 +657,51 @@ impl TranscriptionManager {
                             cohere_engine
                                 .transcribe(&audio, &options)
                                 .map_err(|e| anyhow::anyhow!("Cohere transcription failed: {}", e))
+                        }
+                        LoadedEngine::QwenOmni(qwen_engine) => {
+                            let language = if validated_language == "auto" {
+                                None
+                            } else {
+                                Some(validated_language.clone())
+                            };
+                            let translate = settings.translate_to_english;
+                            let qwen_ref = &*qwen_engine;
+                            let audio_ref = &audio;
+
+                            // transcribe() is synchronous but the cloud call is
+                            // async. We can't block_on the current runtime (the
+                            // caller may already be on a Tokio worker thread), so
+                            // run it on a dedicated thread with its own runtime.
+                            let text = std::thread::scope(|scope| {
+                                scope
+                                    .spawn(|| -> Result<String> {
+                                        let rt = tokio::runtime::Builder::new_current_thread()
+                                            .enable_all()
+                                            .build()
+                                            .map_err(|e| {
+                                                anyhow::anyhow!(
+                                                    "Failed to build Tokio runtime: {}",
+                                                    e
+                                                )
+                                            })?;
+                                        rt.block_on(qwen_ref.transcribe(
+                                            audio_ref,
+                                            language.as_deref(),
+                                            translate,
+                                        ))
+                                    })
+                                    .join()
+                                    .unwrap_or_else(|_| {
+                                        Err(anyhow::anyhow!(
+                                            "Qwen-Omni transcription thread panicked"
+                                        ))
+                                    })
+                            })?;
+
+                            Ok(transcribe_rs::TranscriptionResult {
+                                text,
+                                segments: None,
+                            })
                         }
                     }
                 },

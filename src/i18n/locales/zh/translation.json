@@ -121,6 +121,7 @@
   },
   "modelSelector": {
     "custom": "自定义",
+    "cloud": "云端",
     "active": "活跃",
     "switching": "切换中...",
     "noModelsAvailable": "没有可用的模型",
@@ -172,6 +173,22 @@
       "noModelsMatch": "没有符合此筛选条件的模型。",
       "yourModels": "已下载的模型",
       "availableModels": "可供下载"
+    },
+    "cloudAsr": {
+      "title": "云端 ASR（百炼 DashScope）",
+      "description": "Qwen-Omni 云端模型（Qwen3.5-Omni Plus/Flash）需要阿里云百炼 DashScope API Key。密钥按地域分别保存。",
+      "region": {
+        "title": "地域",
+        "description": "北京（中国内地）与新加坡（国际）使用不同的接入地址和 API Key。"
+      },
+      "regions": {
+        "beijing": "北京（中国内地）",
+        "singapore": "新加坡（国际）"
+      },
+      "apiKey": {
+        "title": "DashScope API Key",
+        "description": "所选地域对应的 API Key，可在阿里云百炼控制台获取。"
+      }
     },
     "general": {
       "title": "通用",

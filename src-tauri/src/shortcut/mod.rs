@@ -884,6 +884,33 @@ pub fn change_post_process_api_key_setting(
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_cloud_asr_region_setting(
+    app: AppHandle,
+    region: settings::CloudAsrRegion,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.cloud_asr_region = region;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn set_cloud_asr_api_key_setting(
+    app: AppHandle,
+    region: settings::CloudAsrRegion,
+    api_key: String,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings
+        .cloud_asr_api_keys
+        .insert(region.key().to_string(), api_key);
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_post_process_model_setting(
     app: AppHandle,
     provider_id: String,

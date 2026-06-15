@@ -6,6 +6,7 @@ import type {
   AudioDevice,
   WhisperAcceleratorSetting,
   OrtAcceleratorSetting,
+  CloudAsrRegion,
 } from "@/bindings";
 import { commands } from "@/bindings";
 
@@ -51,6 +52,10 @@ interface SettingsStore {
     apiKey: string,
   ) => Promise<void>;
   updatePostProcessModel: (providerId: string, model: string) => Promise<void>;
+  updateCloudAsrApiKey: (
+    region: CloudAsrRegion,
+    apiKey: string,
+  ) => Promise<void>;
   fetchPostProcessModels: (providerId: string) => Promise<string[]>;
   setPostProcessModelOptions: (providerId: string, models: string[]) => void;
 
@@ -155,6 +160,8 @@ const settingUpdaters: {
     commands.changeWhisperGpuDevice(value as number),
   extra_recording_buffer_ms: (value) =>
     commands.changeExtraRecordingBufferSetting(value as number),
+  cloud_asr_region: (value) =>
+    commands.changeCloudAsrRegionSetting(value as CloudAsrRegion),
 };
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -523,6 +530,22 @@ export const useSettingsStore = create<SettingsStore>()(
 
     updatePostProcessModel: async (providerId, model) => {
       return get().updatePostProcessSetting("model", providerId, model);
+    },
+
+    updateCloudAsrApiKey: async (region, apiKey) => {
+      const { setUpdating, refreshSettings } = get();
+      const updateKey = `cloud_asr_api_key:${region}`;
+
+      setUpdating(updateKey, true);
+
+      try {
+        await commands.setCloudAsrApiKeySetting(region, apiKey);
+        await refreshSettings();
+      } catch (error) {
+        console.error("Failed to update cloud ASR API key:", error);
+      } finally {
+        setUpdating(updateKey, false);
+      }
     },
 
     fetchPostProcessModels: async (providerId) => {

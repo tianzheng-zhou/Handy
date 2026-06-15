@@ -121,6 +121,7 @@
   },
   "modelSelector": {
     "custom": "Custom",
+    "cloud": "Cloud",
     "active": "Active",
     "switching": "Switching...",
     "noModelsAvailable": "No models available",
@@ -214,6 +215,22 @@
         "allLanguages": "All Languages"
       },
       "noModelsMatch": "No models match this filter."
+    },
+    "cloudAsr": {
+      "title": "Cloud ASR (DashScope)",
+      "description": "Qwen-Omni cloud models (Qwen3.5-Omni Plus/Flash) require an Aliyun Bailian DashScope API key. Keys are stored separately per region.",
+      "region": {
+        "title": "Region",
+        "description": "Beijing (mainland China) and Singapore (international) use different endpoints and API keys."
+      },
+      "regions": {
+        "beijing": "Beijing (Mainland China)",
+        "singapore": "Singapore (International)"
+      },
+      "apiKey": {
+        "title": "DashScope API Key",
+        "description": "Your API key for the selected region. Get one from the Aliyun Bailian console."
+      }
     },
     "sound": {
       "title": "Sound",

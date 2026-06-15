@@ -27,6 +27,8 @@ pub enum EngineType {
     GigaAM,
     Canary,
     Cohere,
+    /// Cloud ASR via Aliyun Bailian Qwen-Omni (OpenAI-compatible chat completions).
+    QwenOmni,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -254,7 +256,7 @@ impl ModelManager {
                 speed_score: 0.35,
                 supports_translation: false,
                 is_recommended: false,
-                supported_languages: whisper_languages,
+                supported_languages: whisper_languages.clone(),
                 supports_language_selection: true,
                 is_custom: false,
             },
@@ -610,6 +612,63 @@ impl ModelManager {
             },
         );
 
+        // Cloud ASR models (Aliyun Bailian Qwen-Omni). These run remotely via an
+        // OpenAI-compatible API, so they have no local files and are always
+        // "downloaded" — usability is gated on a configured API key instead.
+        available_models.insert(
+            "qwen3.5-omni-plus".to_string(),
+            ModelInfo {
+                id: "qwen3.5-omni-plus".to_string(),
+                name: "Qwen3.5-Omni Plus (Cloud)".to_string(),
+                description:
+                    "Aliyun Bailian cloud ASR. Highest accuracy; requires a DashScope API key."
+                        .to_string(),
+                filename: String::new(),
+                url: None,
+                sha256: None,
+                size_mb: 0,
+                is_downloaded: true,
+                is_downloading: false,
+                partial_size: 0,
+                is_directory: false,
+                engine_type: EngineType::QwenOmni,
+                accuracy_score: 0.95,
+                speed_score: 0.30,
+                supports_translation: true,
+                is_recommended: false,
+                supported_languages: whisper_languages.clone(),
+                supports_language_selection: true,
+                is_custom: false,
+            },
+        );
+
+        available_models.insert(
+            "qwen3.5-omni-flash".to_string(),
+            ModelInfo {
+                id: "qwen3.5-omni-flash".to_string(),
+                name: "Qwen3.5-Omni Flash (Cloud)".to_string(),
+                description:
+                    "Aliyun Bailian cloud ASR. Faster and cheaper; requires a DashScope API key."
+                        .to_string(),
+                filename: String::new(),
+                url: None,
+                sha256: None,
+                size_mb: 0,
+                is_downloaded: true,
+                is_downloading: false,
+                partial_size: 0,
+                is_directory: false,
+                engine_type: EngineType::QwenOmni,
+                accuracy_score: 0.90,
+                speed_score: 0.45,
+                supports_translation: true,
+                is_recommended: false,
+                supported_languages: whisper_languages.clone(),
+                supports_language_selection: true,
+                is_custom: false,
+            },
+        );
+
         // Auto-discover custom Whisper models (.bin files) in the models directory
         if let Err(e) = Self::discover_custom_whisper_models(&models_dir, &mut available_models) {
             warn!("Failed to discover custom models: {}", e);
@@ -723,6 +782,13 @@ impl ModelManager {
         let mut models = self.available_models.lock().unwrap();
 
         for model in models.values_mut() {
+            // Cloud models have no local files; keep them flagged as available.
+            if matches!(model.engine_type, EngineType::QwenOmni) {
+                model.is_downloaded = true;
+                model.is_downloading = false;
+                model.partial_size = 0;
+                continue;
+            }
             if model.is_directory {
                 // For directory-based models, check if the directory exists
                 let model_path = self.models_dir.join(&model.filename);
@@ -791,11 +857,15 @@ impl ModelManager {
             }
         }
 
-        // If no model is selected, pick the first downloaded one
+        // If no model is selected, pick the first downloaded one.
+        // Skip cloud models — they're always "downloaded" but need an API key,
+        // so they make a poor automatic first-run default.
         if settings.selected_model.is_empty() {
-            // Find the first available (downloaded) model
+            // Find the first available (downloaded) local model
             let models = self.available_models.lock().unwrap();
-            if let Some(available_model) = models.values().find(|model| model.is_downloaded) {
+            if let Some(available_model) = models.values().find(|model| {
+                model.is_downloaded && !matches!(model.engine_type, EngineType::QwenOmni)
+            }) {
                 info!(
                     "Auto-selecting model: {} ({})",
                     available_model.id, available_model.name
@@ -1336,6 +1406,13 @@ impl ModelManager {
             model_info.ok_or_else(|| anyhow::anyhow!("Model not found: {}", model_id))?;
 
         debug!("ModelManager: Found model info: {:?}", model_info);
+
+        // Cloud models have no local files (empty filename); never touch the
+        // filesystem for them — joining an empty filename resolves to the whole
+        // models directory.
+        if matches!(model_info.engine_type, EngineType::QwenOmni) {
+            return Err(anyhow::anyhow!("Cloud models cannot be deleted"));
+        }
 
         let model_path = self.models_dir.join(&model_info.filename);
         let partial_path = self
