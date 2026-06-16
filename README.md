@@ -44,17 +44,13 @@
 
 ### 安装
 
-从本仓库的 [Releases](https://github.com/tianzheng-zhou/Handy-Qwen3.5-Omni/releases) 页面下载适合你平台的安装包。
+从本仓库的 [Releases](https://github.com/tianzheng-zhou/Handy-Qwen3.5-Omni/releases) 页面下载 Windows 安装包。
 
-支持的平台：
-
-- **macOS**（Intel 和 Apple Silicon）
-- **Windows**（x64）
-- **Linux**（x64）
+> 目前仅提供 **Windows x64** 预编译安装包。macOS 和 Linux 用户可从源码自行构建，代码层面完全兼容上游 Handy 支持的所有平台。
 
 ### 基本使用
 
-1. 安装并启动应用，授予必要的系统权限（麦克风、辅助功能）
+1. 安装并启动应用，授予麦克风权限
 2. 在设置中配置快捷键
 3. 按下快捷键开始录音，松开后自动转录
 4. 转录结果会自动粘贴到当前焦点所在的文本框
@@ -103,10 +99,7 @@ bun run tauri build
 
 ## 调试模式
 
-按下以下快捷键可打开调试面板：
-
-- **macOS**: `Cmd+Shift+D`
-- **Windows / Linux**: `Ctrl+Shift+D`
+按 `Ctrl+Shift+D` 可打开调试面板。
 
 ## CLI 参数
 
@@ -121,35 +114,13 @@ handy --no-tray                 # 启动时不显示托盘图标
 handy --debug                   # 启用调试模式（详细日志）
 ```
 
-> **macOS 提示：** 以 app bundle 安装时，需要直接调用二进制文件：
-> ```bash
-> /Applications/Handy.app/Contents/MacOS/Handy --toggle-transcription
-> ```
-
 ## 已知问题
 
 ### Whisper 模型崩溃
 
-Whisper 模型在某些系统配置下可能崩溃（Windows 和 Linux），并非所有系统都会出现。
+Whisper 模型在某些系统配置下可能崩溃，并非所有系统都会出现。
 
-### Linux 注意事项
-
-**文本输入工具：**
-
-| 显示服务器 | 推荐工具 | 安装命令 |
-|-----------|---------|---------|
-| X11 | `xdotool` | `sudo apt install xdotool` |
-| Wayland | `wtype` | `sudo apt install wtype` |
-| 通用 | `dotool` | `sudo apt install dotool`（需要 `input` 用户组） |
-
-**其他注意事项：**
-
-- 运行时依赖 `libgtk-layer-shell.so.0`，需要安装对应的系统包（Ubuntu/Debian: `libgtk-layer-shell0`，Fedora: `gtk-layer-shell`，Arch: `gtk-layer-shell`）
-- 录音浮窗在 Linux 上默认禁用（`Overlay Position: None`），因为某些合成器会将其视为活动窗口导致粘贴失败
-- 如果应用启动有问题，可尝试设置环境变量 `WEBKIT_DISABLE_DMABUF_RENDERER=1`
-- Wayland 下的全局快捷键需要通过桌面环境配置，使用 CLI 参数作为命令（参见上方 CLI 参数部分）
-
-详细的 Linux 故障排除请参考上游文档：[Handy Troubleshooting](https://github.com/cjpais/Handy#troubleshooting)
+更多已知问题请参考上游 [Handy 项目](https://github.com/cjpais/Handy)。
 
 ## 模型手动安装
 
@@ -157,9 +128,9 @@ Whisper 模型在某些系统配置下可能崩溃（Windows 和 Linux），并�
 
 ### 模型存放路径
 
-- **macOS**: `~/Library/Application Support/com.pais.handy/models/`
-- **Windows**: `C:\Users\{用户名}\AppData\Roaming\com.pais.handy\models\`
-- **Linux**: `~/.config/com.pais.handy/models/`
+> **Windows**: `C:\Users\{用户名}\AppData\Roaming\com.pais.handy\models\`
+>
+> macOS / Linux 用户如需自行构建，路径请参考上游 [Handy 文档](https://github.com/cjpais/Handy#manual-model-installation-for-proxy-users-or-network-restrictions)。
 
 ### Whisper 模型
 
@@ -182,9 +153,7 @@ Whisper 模型在某些系统配置下可能崩溃（Windows 和 Linux），并�
 ## 系统要求
 
 **Whisper 模型：**
-- macOS: M 系列或 Intel Mac
 - Windows: Intel / AMD / NVIDIA GPU
-- Linux: Intel / AMD / NVIDIA GPU（推荐 Ubuntu 22.04 / 24.04）
 
 **Parakeet V3 模型：**
 - 仅需 CPU，最低要求 Intel 第 6 代（Skylake）或同等 AMD 处理器
