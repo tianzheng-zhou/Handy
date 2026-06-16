@@ -1,506 +1,215 @@
-# Handy
+# Handy-Qwen3.5-Omni
 
-[![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/invite/WVBeWsNXK4)
+**[Handy](https://github.com/cjpais/Handy) 社区扩展版 — 新增通义千问 Qwen3.5-Omni 云端语音识别支持**
 
-**A free, open source, and extensible speech-to-text application that works completely offline.**
+> 本项目 fork 自 [cjpais/Handy](https://github.com/cjpais/Handy)，保留了 Handy 的全部离线功能，并在此基础上增加了阿里云百炼平台 Qwen-Omni 云端 ASR 能力。感谢原作者 [CJ Pais](https://github.com/cjpais) 的出色工作。
 
-Handy is a cross-platform desktop application that provides simple, privacy-focused speech transcription. Press a shortcut, speak, and have your words appear in any text field. This happens on your own computer without sending any information to the cloud.
+## 与上游 Handy 的区别
 
-## Why Handy?
+本项目在上游 Handy 的基础上新增了以下功能：
 
-Handy was created to fill the gap for a truly open source, extensible speech-to-text tool. As stated on [handy.computer](https://handy.computer):
+- **云端语音识别** — 通过阿里云百炼 DashScope API 接入 Qwen3.5-Omni Plus / Flash 模型
+- **中文简繁体控制** — 选择语言为中文时，可指定输出简体或繁体，避免模型随机切换
+- **多区域支持** — 支持北京（中国内地）和新加坡（国际）两个接入区域，API Key 按区域独立保存
+- **完全兼容** — 所有 Handy 原有的离线功能（Whisper / Parakeet 本地模型）均保留不变
 
-- **Free**: Accessibility tooling belongs in everyone's hands, not behind a paywall
-- **Open Source**: Together we can build further. Extend Handy for yourself and contribute to something bigger
-- **Private**: Your voice stays on your computer. Get transcriptions without sending audio to the cloud
-- **Simple**: One tool, one job. Transcribe what you say and put it into a text box
+云端模型与本地模型在同一个模型列表中并列显示，切换模型即可在本地推理和云端 ASR 之间自由切换，无需额外配置。
 
-Handy isn't trying to be the best speech-to-text app—it's trying to be the most forkable one.
+## 云端 ASR 配置指南
 
-## How It Works
+### 1. 获取 DashScope API Key
 
-1. **Press** a configurable keyboard shortcut to start/stop recording (or use push-to-talk mode)
-2. **Speak** your words while the shortcut is active
-3. **Release** and Handy processes your speech using Whisper
-4. **Get** your transcribed text pasted directly into whatever app you're using
+1. 注册 / 登录 [阿里云百炼控制台](https://bailian.console.aliyun.com/)
+2. 在控制台中创建 API Key
 
-The process is entirely local:
+### 2. 在应用中配置
 
-- Silence is filtered using VAD (Voice Activity Detection) with Silero
-- Transcription uses your choice of models:
-  - **Whisper models** (Small/Medium/Turbo/Large) with GPU acceleration when available
-  - **Parakeet V3** - CPU-optimized model with excellent performance and automatic language detection
-- Works on Windows, macOS, and Linux
+1. 打开 Handy 设置 → **模型** 页面
+2. 顶部会显示 **「云端 ASR（百炼 DashScope）」** 设置区域
+3. 选择接入区域：**北京（中国内地）** 或 **新加坡（国际）**
+4. 输入对应区域的 DashScope API Key
+5. 在模型列表中选择云端模型：
+   - **Qwen3.5-Omni Plus (Cloud)** — 精度更高，速度较慢
+   - **Qwen3.5-Omni Flash (Cloud)** — 速度更快，成本更低
 
-## Quick Start
+配置完成后，正常使用快捷键录音即可。音频会经过 VAD 静音过滤后，编码为 WAV 发送到 DashScope API 进行识别。
 
-### Installation
+### 3. 语言设置
 
-1. Download the latest release from the [releases page](https://github.com/cjpais/Handy/releases) or the [website](https://handy.computer)
-   - **macOS**: Also available via [Homebrew cask](https://formulae.brew.sh/cask/handy): `brew install --cask handy`
-   - **Windows**: Also available via [winget](https://github.com/microsoft/winget-pkgs): `winget install cjpais.Handy` \
-     **Note:** The Homebrew cask and winget package are not maintained by the Handy developers.
-2. Install the application
-3. Launch Handy and grant necessary system permissions (microphone, accessibility)
-4. Configure your preferred keyboard shortcuts in Settings
-5. Start transcribing!
+- 选择 **中文（简体）** 或 **中文（繁体）** 可以控制输出字符类型
+- 支持翻译功能：开启后会将识别结果翻译为英文输出
+- 也支持其他语言的语音识别（与 Whisper 模型支持的语言列表相同）
 
-### Development Setup
+## 快速开始
 
-For detailed build instructions including platform-specific requirements, see [BUILD.md](BUILD.md).
+### 安装
 
-## Integrations
+从本仓库的 [Releases](https://github.com/tianzheng-zhou/Handy-Qwen3.5-Omni/releases) 页面下载适合你平台的安装包。
 
-<a href="https://www.raycast.com/mattiacolombomc/handy" title="Install Handy Raycast Extension"><img src="https://www.raycast.com/mattiacolombomc/handy/install_button@2x.png?v=1.1" height="64" style="height: 64px;" alt="Install handy Raycast Extension" /></a>
+支持的平台：
 
-Control Handy from [Raycast](https://www.raycast.com) — start/stop recording, browse transcript history, manage dictionary, switch models and languages.
+- **macOS**（Intel 和 Apple Silicon）
+- **Windows**（x64）
+- **Linux**（x64）
 
-[Source](https://github.com/mattiacolombomc/raycast-handy) · by [@mattiacolombomc](https://github.com/mattiacolombomc)
+### 基本使用
 
-## Architecture
+1. 安装并启动应用，授予必要的系统权限（麦克风、辅助功能）
+2. 在设置中配置快捷键
+3. 按下快捷键开始录音，松开后自动转录
+4. 转录结果会自动粘贴到当前焦点所在的文本框
 
-Handy is built as a Tauri application combining:
+## 工作原理
 
-- **Frontend**: React + TypeScript with Tailwind CSS for the settings UI
-- **Backend**: Rust for system integration, audio processing, and ML inference
-- **Core Libraries**:
-  - `whisper-rs`: Local speech recognition with Whisper models
-  - `transcribe-rs`: CPU-optimized speech recognition with Parakeet models
-  - `cpal`: Cross-platform audio I/O
-  - `vad-rs`: Voice Activity Detection
-  - `rdev`: Global keyboard shortcuts and system events
-  - `rubato`: Audio resampling
+1. **按下** 可配置的全局快捷键开始 / 停止录音（也支持按住说话模式）
+2. **说话** 时应用实时录制音频
+3. **松开** 后，音频经过 VAD 静音过滤，发送到转录引擎处理
+4. **获得** 转录文本，自动粘贴到当前应用
 
-### Debug Mode
+### 转录引擎
 
-Handy includes an advanced debug mode for development and troubleshooting. Access it by pressing:
+| 引擎 | 类型 | 说明 |
+|------|------|------|
+| Whisper (Small / Medium / Turbo / Large) | 本地 | GPU 加速，支持多语言 |
+| Parakeet V3 | 本地 | CPU 优化，自动语言检测 |
+| **Qwen3.5-Omni Plus (Cloud)** | 云端 | 阿里云百炼，精度最高 |
+| **Qwen3.5-Omni Flash (Cloud)** | 云端 | 阿里云百炼，速度更快 |
+
+## 从源码构建
+
+### 前置要求
+
+- [Rust](https://rustup.rs/)（最新稳定版）
+- [Bun](https://bun.sh/) 包管理器
+
+### 构建步骤
+
+```bash
+# 安装依赖
+bun install
+
+# 下载 VAD 模型
+mkdir -p src-tauri/resources/models
+curl -o src-tauri/resources/models/silero_vad_v4.onnx https://blob.handy.computer/silero_vad_v4.onnx
+
+# 开发模式运行
+bun run tauri dev
+
+# 构建生产版本
+bun run tauri build
+```
+
+平台特定的构建要求请参考 [BUILD.md](BUILD.md)。
+
+## 调试模式
+
+按下以下快捷键可打开调试面板：
 
 - **macOS**: `Cmd+Shift+D`
-- **Windows/Linux**: `Ctrl+Shift+D`
+- **Windows / Linux**: `Ctrl+Shift+D`
 
-### CLI Parameters
+## CLI 参数
 
-Handy supports command-line flags for controlling a running instance and customizing startup behavior. These work on all platforms (macOS, Windows, Linux).
-
-**Remote control flags** (sent to an already-running instance via the single-instance plugin):
+支持通过命令行参数控制正在运行的实例：
 
 ```bash
-handy --toggle-transcription    # Toggle recording on/off
-handy --toggle-post-process     # Toggle recording with post-processing on/off
-handy --cancel                  # Cancel the current operation
+handy --toggle-transcription    # 切换录音开/关
+handy --toggle-post-process     # 切换录音（带后处理）开/关
+handy --cancel                  # 取消当前操作
+handy --start-hidden            # 启动时不显示主窗口
+handy --no-tray                 # 启动时不显示托盘图标
+handy --debug                   # 启用调试模式（详细日志）
 ```
 
-**Startup flags:**
-
-```bash
-handy --start-hidden            # Start without showing the main window
-handy --no-tray                 # Start without the system tray icon
-handy --debug                   # Enable debug mode with verbose logging
-handy --help                    # Show all available flags
-```
-
-Flags can be combined for autostart scenarios:
-
-```bash
-handy --start-hidden --no-tray
-```
-
-> **macOS tip:** When Handy is installed as an app bundle, invoke the binary directly:
->
+> **macOS 提示：** 以 app bundle 安装时，需要直接调用二进制文件：
 > ```bash
 > /Applications/Handy.app/Contents/MacOS/Handy --toggle-transcription
 > ```
 
-## Known Issues & Current Limitations
+## 已知问题
 
-This project is actively being developed and has some [known issues](https://github.com/cjpais/Handy/issues). We believe in transparency about the current state:
+### Whisper 模型崩溃
 
-### Major Issues (Help Wanted)
+Whisper 模型在某些系统配置下可能崩溃（Windows 和 Linux），并非所有系统都会出现。
 
-**Whisper Model Crashes:**
+### Linux 注意事项
 
-- Whisper models crash on certain system configurations (Windows and Linux)
-- Does not affect all systems - issue is configuration-dependent
-  - If you experience crashes and are a developer, please help to fix and provide debug logs!
+**文本输入工具：**
 
-**Wayland Support (Linux):**
+| 显示服务器 | 推荐工具 | 安装命令 |
+|-----------|---------|---------|
+| X11 | `xdotool` | `sudo apt install xdotool` |
+| Wayland | `wtype` | `sudo apt install wtype` |
+| 通用 | `dotool` | `sudo apt install dotool`（需要 `input` 用户组） |
 
-- Limited support for Wayland display server
-- Requires [`wtype`](https://github.com/atx/wtype) or [`dotool`](https://sr.ht/~geb/dotool/) for text input to work correctly (see [Linux Notes](#linux-notes) below for installation)
+**其他注意事项：**
 
-### Linux Notes
+- 运行时依赖 `libgtk-layer-shell.so.0`，需要安装对应的系统包（Ubuntu/Debian: `libgtk-layer-shell0`，Fedora: `gtk-layer-shell`，Arch: `gtk-layer-shell`）
+- 录音浮窗在 Linux 上默认禁用（`Overlay Position: None`），因为某些合成器会将其视为活动窗口导致粘贴失败
+- 如果应用启动有问题，可尝试设置环境变量 `WEBKIT_DISABLE_DMABUF_RENDERER=1`
+- Wayland 下的全局快捷键需要通过桌面环境配置，使用 CLI 参数作为命令（参见上方 CLI 参数部分）
 
-**Text Input Tools:**
+详细的 Linux 故障排除请参考上游文档：[Handy Troubleshooting](https://github.com/cjpais/Handy#troubleshooting)
 
-For reliable text input on Linux, install the appropriate tool for your display server:
+## 模型手动安装
 
-| Display Server | Recommended Tool | Install Command                                    |
-| -------------- | ---------------- | -------------------------------------------------- |
-| X11            | `xdotool`        | `sudo apt install xdotool`                         |
-| Wayland        | `wtype`          | `sudo apt install wtype`                           |
-| Both           | `dotool`         | `sudo apt install dotool` (requires `input` group) |
+如果你的网络环境无法自动下载模型（代理、防火墙等），可以手动下载并安装。
 
-- **X11**: Install `xdotool` for both direct typing and clipboard paste shortcuts
-- **Wayland**: Install `wtype` (preferred) or `dotool` for text input to work correctly
-- **dotool setup**: Requires adding your user to the `input` group: `sudo usermod -aG input $USER` (then log out and back in)
+### 模型存放路径
 
-Without these tools, Handy falls back to enigo which may have limited compatibility, especially on Wayland.
+- **macOS**: `~/Library/Application Support/com.pais.handy/models/`
+- **Windows**: `C:\Users\{用户名}\AppData\Roaming\com.pais.handy\models\`
+- **Linux**: `~/.config/com.pais.handy/models/`
 
-**Other Notes:**
+### Whisper 模型
 
-- **Runtime library dependency (`libgtk-layer-shell.so.0`)**:
-  - Handy links `gtk-layer-shell` on Linux. If startup fails with `error while loading shared libraries: libgtk-layer-shell.so.0`, install the runtime package for your distro:
-
-    | Distro        | Package to install    | Example command                        |
-    | ------------- | --------------------- | -------------------------------------- |
-    | Ubuntu/Debian | `libgtk-layer-shell0` | `sudo apt install libgtk-layer-shell0` |
-    | Fedora/RHEL   | `gtk-layer-shell`     | `sudo dnf install gtk-layer-shell`     |
-    | Arch Linux    | `gtk-layer-shell`     | `sudo pacman -S gtk-layer-shell`       |
-
-  - For building from source on Ubuntu/Debian, you may also need `libgtk-layer-shell-dev`.
-
-- The recording overlay is disabled by default on Linux (`Overlay Position: None`) because certain compositors treat it as the active window. When the overlay is visible it can steal focus, which prevents Handy from pasting back into the application that triggered transcription. If you enable the overlay anyway, be aware that clipboard-based pasting might fail or end up in the wrong window.
-- If you are having trouble with the app, running with the environment variable `WEBKIT_DISABLE_DMABUF_RENDERER=1` may help
-- If Handy fails to start reliably on Linux, see [Troubleshooting → Linux Startup Crashes or Instability](#linux-startup-crashes-or-instability).
-- **Global keyboard shortcuts (Wayland):** On Wayland, system-level shortcuts must be configured through your desktop environment or window manager. Use the [CLI flags](#cli-parameters) as the command for your custom shortcut.
-
-  **GNOME:**
-  1. Open **Settings > Keyboard > Keyboard Shortcuts > Custom Shortcuts**
-  2. Click the **+** button to add a new shortcut
-  3. Set the **Name** to `Toggle Handy Transcription`
-  4. Set the **Command** to `handy --toggle-transcription`
-  5. Click **Set Shortcut** and press your desired key combination (e.g., `Super+O`)
-
-  **KDE Plasma:**
-  1. Open **System Settings > Shortcuts > Custom Shortcuts**
-  2. Click **Edit > New > Global Shortcut > Command/URL**
-  3. Name it `Toggle Handy Transcription`
-  4. In the **Trigger** tab, set your desired key combination
-  5. In the **Action** tab, set the command to `handy --toggle-transcription`
-
-  **Sway / i3:**
-
-  Add to your config file (`~/.config/sway/config` or `~/.config/i3/config`):
-
-  ```ini
-  bindsym $mod+o exec handy --toggle-transcription
-  ```
-
-  **Hyprland:**
-
-  Add to your config file (`~/.config/hypr/hyprland.conf`):
-
-  ```ini
-  bind = $mainMod, O, exec, handy --toggle-transcription
-  ```
-
-- You can also manage global shortcuts outside of Handy via Unix signals, which lets Wayland window managers or other hotkey daemons keep ownership of keybindings:
-
-  | Signal    | Action                                    | Example                |
-  | --------- | ----------------------------------------- | ---------------------- |
-  | `SIGUSR2` | Toggle transcription                      | `pkill -USR2 -n handy` |
-  | `SIGUSR1` | Toggle transcription with post-processing | `pkill -USR1 -n handy` |
-
-  Example Sway config:
-
-  ```ini
-  bindsym $mod+o exec pkill -USR2 -n handy
-  bindsym $mod+p exec pkill -USR1 -n handy
-  ```
-
-  `pkill` here simply delivers the signal—it does not terminate the process.
-
-**Overlay & Pasting Issues (Linux):**
-
-- The recording overlay window can interfere with pasting transcribed text into target applications on Linux (X11)
-- **Solution:** Open **Settings > Advanced** and set **"Overlay Position"** to **"None"** to disable the overlay
-- Enable **"Audio Feedback"** (also in Advanced) if you still want audible confirmation of recording state
-- Users who upgrade from older versions or import settings from other platforms may need to manually apply this change
-
-### Platform Support
-
-- **macOS (both Intel and Apple Silicon)**
-- **x64 Windows**
-- **x64 Linux**
-
-### System Requirements/Recommendations
-
-The following are recommendations for running Handy on your own machine. If you don't meet the system requirements, the performance of the application may be degraded. We are working on improving the performance across all kinds of computers and hardware.
-
-**For Whisper Models:**
-
-- **macOS**: M series Mac, Intel Mac
-- **Windows**: Intel, AMD, or NVIDIA GPU
-- **Linux**: Intel, AMD, or NVIDIA GPU
-  - Ubuntu 22.04, 24.04
-
-**For Parakeet V3 Model:**
-
-- **CPU-only operation** - runs on a wide variety of hardware
-- **Minimum**: Intel Skylake (6th gen) or equivalent AMD processors
-- **Performance**: ~5x real-time speed on mid-range hardware (tested on i5)
-- **Automatic language detection** - no manual language selection required
-
-## Roadmap & Active Development
-
-We're actively working on several features and improvements. Contributions and feedback are welcome!
-
-### In Progress
-
-**Debug Logging:**
-
-- Adding debug logging to a file to help diagnose issues
-
-**macOS Keyboard Improvements:**
-
-- Support for Globe key as transcription trigger
-- A rewrite of global shortcut handling for MacOS, and potentially other OS's too.
-
-**Opt-in Analytics:**
-
-- Collect anonymous usage data to help improve Handy
-- Privacy-first approach with clear opt-in
-
-**Settings Refactoring:**
-
-- Cleanup and refactor settings system which is becoming bloated and messy
-- Implement better abstractions for settings management
-
-**Tauri Commands Cleanup:**
-
-- Abstract and organize Tauri command patterns
-- Investigate tauri-specta for improved type safety and organization
-
-## Verify Release Signatures
-
-Handy release artifacts are signed with Tauri's updater signature format. The public key is stored in [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json) under `plugins.updater.pubkey`.
-
-To verify a release manually, set `ARTIFACT` to the filename you downloaded, save the `pubkey` value from `src-tauri/tauri.conf.json` to `handy.pub.b64`, then decode the public key and matching `.sig` file from base64 and verify the artifact with `minisign`:
-
-```bash
-# Replace with the file you downloaded
-ARTIFACT="Handy_0.8.1_amd64.AppImage"
-
-python3 - "$ARTIFACT" <<'PY'
-import base64, pathlib, sys
-
-artifact = sys.argv[1]
-
-pub = pathlib.Path("handy.pub.b64").read_text().strip()
-pathlib.Path("handy.pub").write_bytes(base64.b64decode(pub))
-
-sig = pathlib.Path(f"{artifact}.sig").read_text().strip()
-pathlib.Path(f"{artifact}.minisig").write_bytes(base64.b64decode(sig))
-PY
-
-minisign -Vm "$ARTIFACT" \
-  -p handy.pub \
-  -x "$ARTIFACT.minisig"
-```
-
-On success, `minisign` prints:
-
-```text
-Signature and comment signature verified
-```
-
-Do not use `gpg` for these `.sig` files.
-
-## Troubleshooting
-
-### Manual Model Installation (For Proxy Users or Network Restrictions)
-
-If you're behind a proxy, firewall, or in a restricted network environment where Handy cannot download models automatically, you can manually download and install them. The URLs are publicly accessible from any browser.
-
-#### Step 1: Find Your App Data Directory
-
-1. Open Handy settings
-2. Navigate to the **About** section
-3. Copy the "App Data Directory" path shown there, or use the shortcuts:
-   - **macOS**: `Cmd+Shift+D` to open debug menu
-   - **Windows/Linux**: `Ctrl+Shift+D` to open debug menu
-
-The typical paths are:
-
-- **macOS**: `~/Library/Application Support/com.pais.handy/`
-- **Windows**: `C:\Users\{username}\AppData\Roaming\com.pais.handy\`
-- **Linux**: `~/.config/com.pais.handy/`
-
-#### Step 2: Create Models Directory
-
-Inside your app data directory, create a `models` folder if it doesn't already exist:
-
-```bash
-# macOS/Linux
-mkdir -p ~/Library/Application\ Support/com.pais.handy/models
-
-# Windows (PowerShell)
-New-Item -ItemType Directory -Force -Path "$env:APPDATA\com.pais.handy\models"
-```
-
-#### Step 3: Download Model Files
-
-Download the models you want from below
-
-**Whisper Models (single .bin files):**
+直接将 `.bin` 文件放入 `models` 目录：
 
 - Small (487 MB): `https://blob.handy.computer/ggml-small.bin`
 - Medium (492 MB): `https://blob.handy.computer/whisper-medium-q4_1.bin`
 - Turbo (1600 MB): `https://blob.handy.computer/ggml-large-v3-turbo.bin`
 - Large (1100 MB): `https://blob.handy.computer/ggml-large-v3-q5_0.bin`
 
-**Parakeet Models (compressed archives):**
+### Parakeet 模型
 
-- V2 (473 MB): `https://blob.handy.computer/parakeet-v2-int8.tar.gz`
-- V3 (478 MB): `https://blob.handy.computer/parakeet-v3-int8.tar.gz`
+下载 `.tar.gz` 压缩包，解压后将目录放入 `models`：
 
-#### Step 4: Install Models
+- V2 (473 MB): `https://blob.handy.computer/parakeet-v2-int8.tar.gz` → 解压为 `parakeet-tdt-0.6b-v2-int8/`
+- V3 (478 MB): `https://blob.handy.computer/parakeet-v3-int8.tar.gz` → 解压为 `parakeet-tdt-0.6b-v3-int8/`
 
-**For Whisper Models (.bin files):**
+> 云端模型（Qwen3.5-Omni）无需下载任何文件，只需配置 API Key 即可使用。
 
-Simply place the `.bin` file directly into the `models` directory:
+## 系统要求
 
-```
-{app_data_dir}/models/
-├── ggml-small.bin
-├── whisper-medium-q4_1.bin
-├── ggml-large-v3-turbo.bin
-└── ggml-large-v3-q5_0.bin
-```
+**Whisper 模型：**
+- macOS: M 系列或 Intel Mac
+- Windows: Intel / AMD / NVIDIA GPU
+- Linux: Intel / AMD / NVIDIA GPU（推荐 Ubuntu 22.04 / 24.04）
 
-**For Parakeet Models (.tar.gz archives):**
+**Parakeet V3 模型：**
+- 仅需 CPU，最低要求 Intel 第 6 代（Skylake）或同等 AMD 处理器
+- 中端硬件约 5 倍实时速度
 
-1. Extract the `.tar.gz` file
-2. Place the **extracted directory** into the `models` folder
-3. The directory must be named exactly as follows:
-   - **Parakeet V2**: `parakeet-tdt-0.6b-v2-int8`
-   - **Parakeet V3**: `parakeet-tdt-0.6b-v3-int8`
+**Qwen3.5-Omni 云端模型：**
+- 无本地硬件要求，需要网络连接和有效的 DashScope API Key
 
-Final structure should look like:
+## 技术架构
 
-```
-{app_data_dir}/models/
-├── parakeet-tdt-0.6b-v2-int8/     (directory with model files inside)
-│   ├── (model files)
-│   └── (config files)
-└── parakeet-tdt-0.6b-v3-int8/     (directory with model files inside)
-    ├── (model files)
-    └── (config files)
-```
+基于 [Tauri 2.x](https://tauri.app/) 构建：
 
-**Important Notes:**
+- **前端**: React + TypeScript + Tailwind CSS
+- **后端**: Rust
+- **核心库**: `whisper-rs`（Whisper 推理）、`cpal`（音频 I/O）、`vad-rs`（VAD）、`reqwest`（云端 API 调用）
 
-- For Parakeet models, the extracted directory name **must** match exactly as shown above
-- Do not rename the `.bin` files for Whisper models—use the exact filenames from the download URLs
-- After placing the files, restart Handy to detect the new models
+## 致谢
 
-#### Step 5: Verify Installation
+- **[Handy](https://github.com/cjpais/Handy)** — 原始项目，由 [CJ Pais](https://github.com/cjpais) 创建，MIT 协议
+- **[通义千问 Qwen-Omni](https://help.aliyun.com/zh/model-studio/qwen-omni)** — 阿里云多模态大模型
+- **[Whisper](https://github.com/openai/whisper)** — OpenAI 语音识别模型
+- **[whisper.cpp / ggml](https://github.com/ggerganov/whisper.cpp)** — 跨平台 Whisper 推理加速
+- **[Silero VAD](https://github.com/snakers4/silero-vad)** — 轻量级语音活动检测
+- **[Tauri](https://tauri.app/)** — Rust 桌面应用框架
 
-1. Restart Handy
-2. Open Settings → Models
-3. Your manually installed models should now appear as "Downloaded"
-4. Select the model you want to use and test transcription
+## 许可证
 
-### Custom Whisper Models
-
-Handy can auto-discover custom Whisper GGML models placed in the `models` directory. This is useful for users who want to use fine-tuned or community models not included in the default model list.
-
-**How to use:**
-
-1. Obtain a Whisper model in GGML `.bin` format (e.g., from [Hugging Face](https://huggingface.co/models?search=whisper%20ggml))
-2. Place the `.bin` file in your `models` directory (see paths above)
-3. Restart Handy to discover the new model
-4. The model will appear in the "Custom Models" section of the Models settings page
-
-**Important:**
-
-- Community models are user-provided and may not receive troubleshooting assistance
-- The model must be a valid Whisper GGML format (`.bin` file)
-- Model name is derived from the filename (e.g., `my-custom-model.bin` → "My Custom Model")
-
-### Linux Startup Crashes or Instability
-
-If Handy fails to start reliably on Linux — for example, it crashes shortly after launch, never shows its window, or reports a Wayland protocol error — try the steps below in order.
-
-**1. Install (or reinstall) `gtk-layer-shell`**
-
-Handy uses `gtk-layer-shell` for its recording overlay and links against it at runtime. A missing or broken installation is the most common cause of startup failures and can manifest as a crash or a hang well before any window is shown. Make sure the runtime package is installed for your distro:
-
-| Distro        | Package to install    | Example command                        |
-| ------------- | --------------------- | -------------------------------------- |
-| Ubuntu/Debian | `libgtk-layer-shell0` | `sudo apt install libgtk-layer-shell0` |
-| Fedora/RHEL   | `gtk-layer-shell`     | `sudo dnf install gtk-layer-shell`     |
-| Arch Linux    | `gtk-layer-shell`     | `sudo pacman -S gtk-layer-shell`       |
-
-If it is already installed and you still see startup problems, try reinstalling it (e.g. `sudo pacman -S gtk-layer-shell` again) in case the library files were corrupted by a partial upgrade.
-
-**2. Disable the GTK layer shell overlay (`HANDY_NO_GTK_LAYER_SHELL`)**
-
-If installing the library does not help, you can skip `gtk-layer-shell` initialization entirely as a workaround. On some compositors (notably KDE Plasma under Wayland) it has been reported to interact poorly with the recording overlay. With this variable set, the overlay falls back to a regular always-on-top window:
-
-```bash
-HANDY_NO_GTK_LAYER_SHELL=1 handy
-```
-
-**3. Disable WebKit DMA-BUF renderer (`WEBKIT_DISABLE_DMABUF_RENDERER`)**
-
-On some GPU/driver combinations the WebKitGTK DMA-BUF renderer can cause the window to fail to render or to crash. Try:
-
-```bash
-WEBKIT_DISABLE_DMABUF_RENDERER=1 handy
-```
-
-**Making a workaround permanent**
-
-Once you've found a flag that helps, export it from your shell profile (`~/.bashrc`, `~/.zshenv`, …) or from the desktop autostart entry that launches Handy. If you launch Handy from a `.desktop` file, you can prefix the `Exec=` line, e.g.:
-
-```ini
-Exec=env HANDY_NO_GTK_LAYER_SHELL=1 handy
-```
-
-If a workaround helps you, please [open an issue](https://github.com/cjpais/Handy/issues) describing your distro, desktop environment, and session type — that information helps us narrow down the underlying bug.
-
-### How to Contribute
-
-1. **Check existing issues** at [github.com/cjpais/Handy/issues](https://github.com/cjpais/Handy/issues)
-2. **Fork the repository** and create a feature branch
-3. **Test thoroughly** on your target platform
-4. **Submit a pull request** with clear description of changes
-5. **Join the discussion** - reach out at [contact@handy.computer](mailto:contact@handy.computer)
-
-The goal is to create both a useful tool and a foundation for others to build upon—a well-patterned, simple codebase that serves the community.
-
-## Sponsors
-
-<div align="center">
-  We're grateful for the support of our sponsors who help make Handy possible:
-  <br><br>
-  <a href="https://wordcab.com">
-    <img src="sponsor-images/wordcab.png" alt="Wordcab" width="120" height="120">
-  </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/epicenter-so/epicenter">
-    <img src="sponsor-images/epicenter.png" alt="Epicenter" width="120" height="120">
-  </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://boltai.com?utm_source=handy">
-    <img src="sponsor-images/boltai.jpg" alt="Bolt AI" width="120" height="120">
-  </a>
-</div>
-
-## Related Projects
-
-- **[Handy CLI](https://github.com/cjpais/handy-cli)** - The original Python command-line version
-- **[handy.computer](https://handy.computer)** - Project website with demos and documentation
-
-## License
-
-MIT License - see [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- **Whisper** by OpenAI for the speech recognition model
-- **whisper.cpp and ggml** for amazing cross-platform whisper inference/acceleration
-- **Silero** for great lightweight VAD
-- **Tauri** team for the excellent Rust-based app framework
-- **Community contributors** helping make Handy better
+MIT License — 详见 [LICENSE](LICENSE) 文件。
